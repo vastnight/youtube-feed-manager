@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+/* Visual direction from plan §9: dark ink-navy, periwinkle actions, cyan scores. */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0f1320;
+  --color-surface-1: #141927;
+  --color-surface-2: #171c2c;
+  --color-surface-3: #1f2638;
+  --color-line: #2a3248;
+  --color-fg: #e8ecf4;
+  --color-muted: #98a2b8;
+  --color-accent: #7c8cff;
+  --color-score: #36d4c4;
+  --color-light: #f5c451;
+  --color-heavy: #d3a6f5;
+  --color-danger: #ff7a8a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink text-fg font-sans antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
