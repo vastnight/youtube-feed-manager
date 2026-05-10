@@ -9,8 +9,12 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import migrate, prefs
+from app.auth import router as auth_router
+from app.channels import router as channels_router
 from app.config import get_settings
 from app.db import get_engine
+from app.imports import router as imports_router
+from app.settings import router as settings_router
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
@@ -29,7 +33,14 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    app.include_router(prefs.router)
+    for r in (
+        auth_router.router,
+        channels_router.router,
+        imports_router.router,
+        settings_router.router,
+        prefs.router,
+    ):
+        app.include_router(r)
 
     if FRONTEND_DIST.exists():
         app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")

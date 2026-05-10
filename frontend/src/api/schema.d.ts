@@ -21,6 +21,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Auth Status */
+        get: operations["auth_status_api_auth_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Channels */
+        get: operations["list_channels_api_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Subscriptions */
+        post: operations["import_subscriptions_api_import_subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import/takeout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Takeout */
+        post: operations["import_takeout_api_import_takeout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Settings */
+        get: operations["read_settings_api_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Settings */
+        patch: operations["patch_settings_api_settings_patch"];
+        trace?: never;
+    };
     "/api/prefs": {
         parameters: {
             query?: never;
@@ -59,10 +179,215 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AppSettings */
+        AppSettings: {
+            /**
+             * Sync Interval Minutes
+             * @default 60
+             */
+            sync_interval_minutes: number;
+            /**
+             * Window Days
+             * @default 30
+             */
+            window_days: number;
+            /**
+             * Quota Soft Limit
+             * @default 5000
+             */
+            quota_soft_limit: number;
+            /**
+             * Quota Hard Limit
+             * @default 9000
+             */
+            quota_hard_limit: number;
+            /**
+             * Ai Enabled
+             * @default false
+             */
+            ai_enabled: boolean;
+            /**
+             * Ai Provider
+             * @default anthropic
+             * @enum {string}
+             */
+            ai_provider: "anthropic" | "none";
+            /**
+             * Tagging Model
+             * @default claude-haiku-5-5
+             */
+            tagging_model: string;
+            /**
+             * Chat Model
+             * @default claude-haiku-5-5
+             */
+            chat_model: string;
+            /**
+             * Currency
+             * @default €
+             */
+            currency: string;
+            /**
+             * Price Input Per Mtok
+             * @default 0.1
+             */
+            price_input_per_mtok: number;
+            /**
+             * Price Output Per Mtok
+             * @default 0.5
+             */
+            price_output_per_mtok: number;
+            /**
+             * Daily Budget
+             * @default 0.2
+             */
+            daily_budget: number;
+            /**
+             * Monthly Budget
+             * @default 3
+             */
+            monthly_budget: number;
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+            /**
+             * Classify Shorts
+             * @default false
+             */
+            classify_shorts: boolean;
+            /**
+             * Video Ai Enabled
+             * @default false
+             */
+            video_ai_enabled: boolean;
+            /**
+             * Auto Classify After Sync
+             * @default true
+             */
+            auto_classify_after_sync: boolean;
+            /**
+             * Tag Confidence Threshold
+             * @default 0.6
+             */
+            tag_confidence_threshold: number;
+            /**
+             * Mood Confidence Threshold
+             * @default 0.7
+             */
+            mood_confidence_threshold: number;
+            /**
+             * Reduce Motion
+             * @default false
+             */
+            reduce_motion: boolean;
+        };
+        /** AppSettingsPatch */
+        AppSettingsPatch: {
+            /** Sync Interval Minutes */
+            sync_interval_minutes?: number | null;
+            /** Quota Soft Limit */
+            quota_soft_limit?: number | null;
+            /** Quota Hard Limit */
+            quota_hard_limit?: number | null;
+            /** Ai Enabled */
+            ai_enabled?: boolean | null;
+            /** Ai Provider */
+            ai_provider?: ("anthropic" | "none") | null;
+            /** Tagging Model */
+            tagging_model?: string | null;
+            /** Chat Model */
+            chat_model?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Price Input Per Mtok */
+            price_input_per_mtok?: number | null;
+            /** Price Output Per Mtok */
+            price_output_per_mtok?: number | null;
+            /** Daily Budget */
+            daily_budget?: number | null;
+            /** Monthly Budget */
+            monthly_budget?: number | null;
+            /** Dry Run */
+            dry_run?: boolean | null;
+            /** Classify Shorts */
+            classify_shorts?: boolean | null;
+            /** Video Ai Enabled */
+            video_ai_enabled?: boolean | null;
+            /** Auto Classify After Sync */
+            auto_classify_after_sync?: boolean | null;
+            /** Tag Confidence Threshold */
+            tag_confidence_threshold?: number | null;
+            /** Mood Confidence Threshold */
+            mood_confidence_threshold?: number | null;
+            /** Reduce Motion */
+            reduce_motion?: boolean | null;
+        };
+        /** AuthStatus */
+        AuthStatus: {
+            /** Configured */
+            configured: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "signed_out" | "signed_in" | "expired";
+            /** Signed In At */
+            signed_in_at: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Expires In Days */
+            expires_in_days: number | null;
+            /** Warn */
+            warn: boolean;
+        };
+        /** Body_import_takeout_api_import_takeout_post */
+        Body_import_takeout_api_import_takeout_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** ChannelOut */
+        ChannelOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Handle */
+            handle: string | null;
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
+            /** Subscriber Count */
+            subscriber_count: number | null;
+            /** Last Upload At */
+            last_upload_at: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportOut */
+        ImportOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "subscriptions" | "watch_history";
+            /** Total */
+            total: number;
+            /** Added */
+            added: number;
+            /** Detail */
+            detail: string;
+        };
+        /** LoginStart */
+        LoginStart: {
+            /** Auth Url */
+            auth_url: string;
         };
         /** PrefValue */
         PrefValue: {
@@ -109,6 +434,192 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    auth_status_api_auth_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthStatus"];
+                };
+            };
+        };
+    };
+    login_api_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginStart"];
+                };
+            };
+        };
+    };
+    logout_api_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthStatus"];
+                };
+            };
+        };
+    };
+    list_channels_api_channels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelOut"][];
+                };
+            };
+        };
+    };
+    import_subscriptions_api_import_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+        };
+    };
+    import_takeout_api_import_takeout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_takeout_api_import_takeout_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_settings_api_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSettings"];
+                };
+            };
+        };
+    };
+    patch_settings_api_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppSettingsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

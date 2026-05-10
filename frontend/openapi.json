@@ -30,6 +30,216 @@
     }
    }
   },
+  "/api/auth/status": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Status",
+    "operationId": "auth_status_api_auth_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Login",
+    "operationId": "login_api_auth_login_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginStart"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_api_auth_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/channels": {
+   "get": {
+    "tags": [
+     "channels"
+    ],
+    "summary": "List Channels",
+    "operationId": "list_channels_api_channels_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ChannelOut"
+         },
+         "type": "array",
+         "title": "Response List Channels Api Channels Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/import/subscriptions": {
+   "post": {
+    "tags": [
+     "import"
+    ],
+    "summary": "Import Subscriptions",
+    "operationId": "import_subscriptions_api_import_subscriptions_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImportOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/import/takeout": {
+   "post": {
+    "tags": [
+     "import"
+    ],
+    "summary": "Import Takeout",
+    "operationId": "import_takeout_api_import_takeout_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_takeout_api_import_takeout_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImportOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/settings": {
+   "get": {
+    "tags": [
+     "settings"
+    ],
+    "summary": "Read Settings",
+    "operationId": "read_settings_api_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppSettings"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "settings"
+    ],
+    "summary": "Patch Settings",
+    "operationId": "patch_settings_api_settings_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppSettingsPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppSettings"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/prefs": {
    "get": {
     "tags": [
@@ -108,6 +318,515 @@
  },
  "components": {
   "schemas": {
+   "AppSettings": {
+    "properties": {
+     "sync_interval_minutes": {
+      "type": "integer",
+      "maximum": 1440.0,
+      "minimum": 15.0,
+      "title": "Sync Interval Minutes",
+      "default": 60
+     },
+     "window_days": {
+      "type": "integer",
+      "maximum": 30.0,
+      "minimum": 1.0,
+      "title": "Window Days",
+      "default": 30
+     },
+     "quota_soft_limit": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 100.0,
+      "title": "Quota Soft Limit",
+      "default": 5000
+     },
+     "quota_hard_limit": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 100.0,
+      "title": "Quota Hard Limit",
+      "default": 9000
+     },
+     "ai_enabled": {
+      "type": "boolean",
+      "title": "Ai Enabled",
+      "default": false
+     },
+     "ai_provider": {
+      "type": "string",
+      "enum": [
+       "anthropic",
+       "none"
+      ],
+      "title": "Ai Provider",
+      "default": "anthropic"
+     },
+     "tagging_model": {
+      "type": "string",
+      "title": "Tagging Model",
+      "default": "claude-haiku-5-5"
+     },
+     "chat_model": {
+      "type": "string",
+      "title": "Chat Model",
+      "default": "claude-haiku-5-5"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency",
+      "default": "\u20ac"
+     },
+     "price_input_per_mtok": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Price Input Per Mtok",
+      "default": 0.1
+     },
+     "price_output_per_mtok": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Price Output Per Mtok",
+      "default": 0.5
+     },
+     "daily_budget": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Daily Budget",
+      "default": 0.2
+     },
+     "monthly_budget": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Monthly Budget",
+      "default": 3.0
+     },
+     "dry_run": {
+      "type": "boolean",
+      "title": "Dry Run",
+      "default": false
+     },
+     "classify_shorts": {
+      "type": "boolean",
+      "title": "Classify Shorts",
+      "default": false
+     },
+     "video_ai_enabled": {
+      "type": "boolean",
+      "title": "Video Ai Enabled",
+      "default": false
+     },
+     "auto_classify_after_sync": {
+      "type": "boolean",
+      "title": "Auto Classify After Sync",
+      "default": true
+     },
+     "tag_confidence_threshold": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Tag Confidence Threshold",
+      "default": 0.6
+     },
+     "mood_confidence_threshold": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Mood Confidence Threshold",
+      "default": 0.7
+     },
+     "reduce_motion": {
+      "type": "boolean",
+      "title": "Reduce Motion",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "AppSettings"
+   },
+   "AppSettingsPatch": {
+    "properties": {
+     "sync_interval_minutes": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1440.0,
+        "minimum": 15.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sync Interval Minutes"
+     },
+     "quota_soft_limit": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 100.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quota Soft Limit"
+     },
+     "quota_hard_limit": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 100.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quota Hard Limit"
+     },
+     "ai_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Enabled"
+     },
+     "ai_provider": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "anthropic",
+         "none"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Provider"
+     },
+     "tagging_model": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9.\\-]{3,64}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tagging Model"
+     },
+     "chat_model": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9.\\-]{3,64}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chat Model"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "price_input_per_mtok": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Input Per Mtok"
+     },
+     "price_output_per_mtok": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Output Per Mtok"
+     },
+     "daily_budget": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Budget"
+     },
+     "monthly_budget": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Monthly Budget"
+     },
+     "dry_run": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dry Run"
+     },
+     "classify_shorts": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Classify Shorts"
+     },
+     "video_ai_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Video Ai Enabled"
+     },
+     "auto_classify_after_sync": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auto Classify After Sync"
+     },
+     "tag_confidence_threshold": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tag Confidence Threshold"
+     },
+     "mood_confidence_threshold": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood Confidence Threshold"
+     },
+     "reduce_motion": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reduce Motion"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AppSettingsPatch"
+   },
+   "AuthStatus": {
+    "properties": {
+     "configured": {
+      "type": "boolean",
+      "title": "Configured"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "signed_out",
+       "signed_in",
+       "expired"
+      ],
+      "title": "Status"
+     },
+     "signed_in_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signed In At"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "expires_in_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires In Days"
+     },
+     "warn": {
+      "type": "boolean",
+      "title": "Warn"
+     }
+    },
+    "type": "object",
+    "required": [
+     "configured",
+     "status",
+     "signed_in_at",
+     "reason",
+     "expires_in_days",
+     "warn"
+    ],
+    "title": "AuthStatus"
+   },
+   "Body_import_takeout_api_import_takeout_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_import_takeout_api_import_takeout_post"
+   },
+   "ChannelOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "handle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handle"
+     },
+     "thumbnail_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumbnail Url"
+     },
+     "subscriber_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subscriber Count"
+     },
+     "last_upload_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Upload At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "handle",
+     "thumbnail_url",
+     "subscriber_count",
+     "last_upload_at"
+    ],
+    "title": "ChannelOut"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -120,6 +839,51 @@
     },
     "type": "object",
     "title": "HTTPValidationError"
+   },
+   "ImportOut": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "subscriptions",
+       "watch_history"
+      ],
+      "title": "Kind"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "added": {
+      "type": "integer",
+      "title": "Added"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "total",
+     "added",
+     "detail"
+    ],
+    "title": "ImportOut"
+   },
+   "LoginStart": {
+    "properties": {
+     "auth_url": {
+      "type": "string",
+      "title": "Auth Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "auth_url"
+    ],
+    "title": "LoginStart"
    },
    "PrefValue": {
     "properties": {
