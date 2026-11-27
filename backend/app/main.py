@@ -16,9 +16,11 @@ from app.db import get_engine, session_factory
 from app.imports import router as imports_router
 from app.jobs import router as jobs_router
 from app.jobs import tasks
+from app.security import middleware
 from app.settings import router as settings_router
 from app.tags import router as tags_router
 from app.tags.service import seed_starter_tags
+from app.videos import router as videos_router
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
@@ -38,6 +40,14 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title="Subfeed", version="0.1.0", lifespan=lifespan)
 
+    middleware.install(app, settings)
+
+    @app.get("/api/session", tags=["meta"])
+    def session() -> dict[str, str]:
+        """The per-launch token for X-App-Token. Cross-site pages can't read this response:
+        CORS only allows the app's own origin and the Host check blocks DNS rebinding."""
+        return {"app_token": middleware.APP_TOKEN}
+
     @app.get("/api/health", tags=["meta"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -49,6 +59,7 @@ def create_app() -> FastAPI:
         jobs_router.router,
         settings_router.router,
         tags_router.router,
+        videos_router.router,
         prefs.router,
     ):
         app.include_router(r)
@@ -60,7 +71,6 @@ def create_app() -> FastAPI:
         def spa(path: str) -> FileResponse:
             return FileResponse(FRONTEND_DIST / "index.html")
 
-    _ = settings
     return app
 
 

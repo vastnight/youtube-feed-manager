@@ -5,6 +5,32 @@
   "version": "0.1.0"
  },
  "paths": {
+  "/api/session": {
+   "get": {
+    "tags": [
+     "meta"
+    ],
+    "summary": "Session",
+    "description": "The per-launch token for X-App-Token. Cross-site pages can't read this response:\nCORS only allows the app's own origin and the Host check blocks DNS rebinding.",
+    "operationId": "session_api_session_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Session Api Session Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -793,6 +819,435 @@
     }
    }
   },
+  "/api/videos": {
+   "get": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "List Videos",
+    "operationId": "list_videos_api_videos_get",
+    "parameters": [
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "video",
+        "short",
+        "any"
+       ],
+       "type": "string",
+       "default": "video",
+       "title": "Format"
+      }
+     },
+     {
+      "name": "channel_ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "default": [],
+       "title": "Channel Ids"
+      }
+     },
+     {
+      "name": "tag_ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "default": [],
+       "title": "Tag Ids"
+      }
+     },
+     {
+      "name": "published_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Published After"
+      }
+     },
+     {
+      "name": "published_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Published Before"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "any",
+        "unwatched",
+        "watched",
+        "saved",
+        "hidden"
+       ],
+       "type": "string",
+       "default": "any",
+       "title": "State"
+      }
+     },
+     {
+      "name": "mood",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Mood"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "relevance",
+        "newest"
+       ],
+       "type": "string",
+       "default": "newest",
+       "title": "Sort"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 48,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VideoPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/videos/{video_id}/state": {
+   "patch": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "Patch State",
+    "operationId": "patch_state_api_videos__video_id__state_patch",
+    "parameters": [
+     {
+      "name": "video_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Video Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatePatch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/videos/state": {
+   "post": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "Bulk State",
+    "operationId": "bulk_state_api_videos_state_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkState"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "type": "object",
+         "title": "Response Bulk State Api Videos State Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/videos/opened": {
+   "post": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "Opened",
+    "operationId": "opened_api_videos_opened_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OpenedIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OpenedOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/videos/opened/undo": {
+   "post": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "Undo Opened",
+    "operationId": "undo_opened_api_videos_opened_undo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UndoIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "type": "object",
+         "title": "Response Undo Opened Api Videos Opened Undo Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/videos/{video_id}/tags": {
+   "put": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "Put Video Tags",
+    "operationId": "put_video_tags_api_videos__video_id__tags_put",
+    "parameters": [
+     {
+      "name": "video_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Video Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TagIds"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagIds"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/prefs": {
    "get": {
     "tags": [
@@ -1313,6 +1768,63 @@
     ],
     "title": "Body_import_takeout_api_import_takeout_post"
    },
+   "BulkState": {
+    "properties": {
+     "watched": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watched"
+     },
+     "saved": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saved"
+     },
+     "hidden": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hidden"
+     },
+     "ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ids",
+      "default": []
+     },
+     "filters": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Filters"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "title": "BulkState"
+   },
    "ChannelOut": {
     "properties": {
      "id": {
@@ -1463,6 +1975,100 @@
     },
     "type": "object",
     "title": "ChannelPatch"
+   },
+   "Filters": {
+    "properties": {
+     "format": {
+      "type": "string",
+      "enum": [
+       "video",
+       "short",
+       "any"
+      ],
+      "title": "Format",
+      "default": "video"
+     },
+     "channel_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Channel Ids",
+      "default": []
+     },
+     "tag_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Tag Ids",
+      "default": []
+     },
+     "published_after": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published After"
+     },
+     "published_before": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published Before"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "any",
+       "unwatched",
+       "watched",
+       "saved",
+       "hidden"
+      ],
+      "title": "State",
+      "default": "any"
+     },
+     "mood": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood"
+     },
+     "q": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Q",
+      "default": ""
+     },
+     "sort": {
+      "type": "string",
+      "enum": [
+       "relevance",
+       "newest"
+      ],
+      "title": "Sort",
+      "default": "newest"
+     }
+    },
+    "type": "object",
+    "title": "Filters"
    },
    "HTTPValidationError": {
     "properties": {
@@ -1621,6 +2227,40 @@
     ],
     "title": "MergeIn"
    },
+   "OpenedIn": {
+    "properties": {
+     "ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids"
+    ],
+    "title": "OpenedIn"
+   },
+   "OpenedOut": {
+    "properties": {
+     "undo_token": {
+      "type": "string",
+      "title": "Undo Token"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "undo_token",
+     "count"
+    ],
+    "title": "OpenedOut"
+   },
    "PrefValue": {
     "properties": {
      "value": {
@@ -1632,6 +2272,45 @@
      "value"
     ],
     "title": "PrefValue"
+   },
+   "StatePatch": {
+    "properties": {
+     "watched": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watched"
+     },
+     "saved": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saved"
+     },
+     "hidden": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hidden"
+     }
+    },
+    "type": "object",
+    "title": "StatePatch"
    },
    "SuggestionOut": {
     "properties": {
@@ -1829,6 +2508,19 @@
     "type": "object",
     "title": "TagPatch"
    },
+   "UndoIn": {
+    "properties": {
+     "undo_token": {
+      "type": "string",
+      "title": "Undo Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "undo_token"
+    ],
+    "title": "UndoIn"
+   },
    "ValidationError": {
     "properties": {
      "loc": {
@@ -1868,6 +2560,177 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VideoOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "channel_id": {
+      "type": "string",
+      "title": "Channel Id"
+     },
+     "channel_title": {
+      "type": "string",
+      "title": "Channel Title"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "published_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Published At"
+     },
+     "duration_s": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration S"
+     },
+     "format": {
+      "type": "string",
+      "title": "Format"
+     },
+     "view_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "View Count"
+     },
+     "tag_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Tag Ids"
+     },
+     "watched": {
+      "type": "boolean",
+      "title": "Watched"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved"
+     },
+     "hidden": {
+      "type": "boolean",
+      "title": "Hidden"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "mood": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood"
+     },
+     "missed_channel": {
+      "type": "boolean",
+      "title": "Missed Channel"
+     },
+     "classified": {
+      "type": "boolean",
+      "title": "Classified"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "channel_id",
+     "channel_title",
+     "title",
+     "published_at",
+     "duration_s",
+     "format",
+     "view_count",
+     "tag_ids",
+     "watched",
+     "saved",
+     "hidden",
+     "score",
+     "reasons",
+     "mood",
+     "missed_channel",
+     "classified"
+    ],
+    "title": "VideoOut"
+   },
+   "VideoPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/VideoOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "has_scores": {
+      "type": "boolean",
+      "title": "Has Scores"
+     },
+     "has_mood": {
+      "type": "boolean",
+      "title": "Has Mood"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "next_cursor",
+     "total",
+     "has_scores",
+     "has_mood"
+    ],
+    "title": "VideoPage"
    }
   }
  }

@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session
+         * @description The per-launch token for X-App-Token. Cross-site pages can't read this response:
+         *     CORS only allows the app's own origin and the Host check blocks DNS rebinding.
+         */
+        get: operations["session_api_session_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -330,6 +351,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Videos */
+        get: operations["list_videos_api_videos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/videos/{video_id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch State */
+        patch: operations["patch_state_api_videos__video_id__state_patch"];
+        trace?: never;
+    };
+    "/api/videos/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk State */
+        post: operations["bulk_state_api_videos_state_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/videos/opened": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opened */
+        post: operations["opened_api_videos_opened_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/videos/opened/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Opened */
+        post: operations["undo_opened_api_videos_opened_undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/videos/{video_id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Video Tags */
+        put: operations["put_video_tags_api_videos__video_id__tags_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/prefs": {
         parameters: {
             query?: never;
@@ -539,6 +662,21 @@ export interface components {
              */
             file: string;
         };
+        /** BulkState */
+        BulkState: {
+            /** Watched */
+            watched?: boolean | null;
+            /** Saved */
+            saved?: boolean | null;
+            /** Hidden */
+            hidden?: boolean | null;
+            /**
+             * Ids
+             * @default []
+             */
+            ids: string[];
+            filters?: components["schemas"]["Filters"] | null;
+        };
         /** ChannelOut */
         ChannelOut: {
             /** Id */
@@ -578,6 +716,48 @@ export interface components {
             less_of_this?: boolean | null;
             /** Skip Video Ai */
             skip_video_ai?: boolean | null;
+        };
+        /** Filters */
+        Filters: {
+            /**
+             * Format
+             * @default video
+             * @enum {string}
+             */
+            format: "video" | "short" | "any";
+            /**
+             * Channel Ids
+             * @default []
+             */
+            channel_ids: string[];
+            /**
+             * Tag Ids
+             * @default []
+             */
+            tag_ids: number[];
+            /** Published After */
+            published_after?: string | null;
+            /** Published Before */
+            published_before?: string | null;
+            /**
+             * State
+             * @default any
+             * @enum {string}
+             */
+            state: "any" | "unwatched" | "watched" | "saved" | "hidden";
+            /** Mood */
+            mood?: string | null;
+            /**
+             * Q
+             * @default
+             */
+            q: string;
+            /**
+             * Sort
+             * @default newest
+             * @enum {string}
+             */
+            sort: "relevance" | "newest";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -636,10 +816,31 @@ export interface components {
             /** Into Id */
             into_id: number;
         };
+        /** OpenedIn */
+        OpenedIn: {
+            /** Ids */
+            ids: string[];
+        };
+        /** OpenedOut */
+        OpenedOut: {
+            /** Undo Token */
+            undo_token: string;
+            /** Count */
+            count: number;
+        };
         /** PrefValue */
         PrefValue: {
             /** Value */
             value: unknown;
+        };
+        /** StatePatch */
+        StatePatch: {
+            /** Watched */
+            watched?: boolean | null;
+            /** Saved */
+            saved?: boolean | null;
+            /** Hidden */
+            hidden?: boolean | null;
         };
         /** SuggestionOut */
         SuggestionOut: {
@@ -702,6 +903,11 @@ export interface components {
             /** Description */
             description?: string | null;
         };
+        /** UndoIn */
+        UndoIn: {
+            /** Undo Token */
+            undo_token: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -715,6 +921,59 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VideoOut */
+        VideoOut: {
+            /** Id */
+            id: string;
+            /** Channel Id */
+            channel_id: string;
+            /** Channel Title */
+            channel_title: string;
+            /** Title */
+            title: string;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Format */
+            format: string;
+            /** View Count */
+            view_count: number | null;
+            /** Tag Ids */
+            tag_ids: number[];
+            /** Watched */
+            watched: boolean;
+            /** Saved */
+            saved: boolean;
+            /** Hidden */
+            hidden: boolean;
+            /** Score */
+            score: number | null;
+            /** Reasons */
+            reasons: string[];
+            /** Mood */
+            mood: string | null;
+            /** Missed Channel */
+            missed_channel: boolean;
+            /** Classified */
+            classified: boolean;
+        };
+        /** VideoPage */
+        VideoPage: {
+            /** Items */
+            items: components["schemas"]["VideoOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Total */
+            total: number;
+            /** Has Scores */
+            has_scores: boolean;
+            /** Has Mood */
+            has_mood: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -724,6 +983,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    session_api_session_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -1296,6 +1577,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuggestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_videos_api_videos_get: {
+        parameters: {
+            query?: {
+                format?: "video" | "short" | "any";
+                channel_ids?: string[];
+                tag_ids?: number[];
+                published_after?: string | null;
+                published_before?: string | null;
+                state?: "any" | "unwatched" | "watched" | "saved" | "hidden";
+                mood?: string | null;
+                q?: string;
+                sort?: "relevance" | "newest";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_state_api_videos__video_id__state_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatePatch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_state_api_videos_state_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkState"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    opened_api_videos_opened_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_opened_api_videos_opened_undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UndoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_video_tags_api_videos__video_id__tags_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagIds"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagIds"];
                 };
             };
             /** @description Validation Error */

@@ -1,7 +1,43 @@
-import createClient from "openapi-fetch";
+import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
 
+let tokenPromise: Promise<string> | null = null;
+
+/** Per-launch token required on every non-GET request (plan §9a). */
+function appToken(): Promise<string> {
+  tokenPromise ??= fetch("/api/session")
+    .then((r) => r.json())
+    .then((d: { app_token: string }) => d.app_token)
+    .catch((e) => {
+      tokenPromise = null;
+      throw e;
+    });
+  return tokenPromise;
+}
+
+const tokenMiddleware: Middleware = {
+  async onRequest({ request }) {
+    if (request.method !== "GET") request.headers.set("X-App-Token", await appToken());
+    return request;
+  },
+  async onResponse({ response }) {
+    if (response.status === 403) tokenPromise = null; // server restarted: fetch a new token
+    return response;
+  },
+};
+
 export const api = createClient<paths>({ baseUrl: "" });
+api.use(tokenMiddleware);
+
+/** For multipart uploads, which openapi-fetch doesn't type well. */
+export async function upload<T>(path: string, file: File): Promise<T> {
+  const body = new FormData();
+  body.append("file", file);
+  const r = await fetch(path, { method: "POST", body, headers: { "X-App-Token": await appToken() } });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(r.status, errorMessage(data) ?? r.statusText);
+  return data as T;
+}
 
 /** Unwraps an openapi-fetch result, throwing on HTTP errors so TanStack Query sees them. */
 export async function unwrap<T>(
