@@ -22,5 +22,9 @@ class Channel(Base):
     uploads_per_month: Mapped[float | None] = mapped_column(Float)
     baseline_views_median: Mapped[float | None] = mapped_column(Float)
     is_subscribed: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    # User controls: rank lower, and "always the channel's tags" (skip video-level AI).
+    less_of_this: Mapped[bool] = mapped_column(Boolean, default=False)
+    skip_video_ai: Mapped[bool] = mapped_column(Boolean, default=False)
+    ai_tagged_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)

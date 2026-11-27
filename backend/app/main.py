@@ -12,11 +12,13 @@ from app import migrate, prefs
 from app.auth import router as auth_router
 from app.channels import router as channels_router
 from app.config import get_settings
-from app.db import get_engine
+from app.db import get_engine, session_factory
 from app.imports import router as imports_router
 from app.jobs import router as jobs_router
 from app.jobs import tasks
 from app.settings import router as settings_router
+from app.tags import router as tags_router
+from app.tags.service import seed_starter_tags
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
@@ -24,6 +26,8 @@ FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     migrate.upgrade(get_engine())
+    with session_factory()() as db:
+        seed_starter_tags(db)
     if get_settings().start_scheduler:
         tasks.start_scheduler()
     yield
@@ -44,6 +48,7 @@ def create_app() -> FastAPI:
         imports_router.router,
         jobs_router.router,
         settings_router.router,
+        tags_router.router,
         prefs.router,
     ):
         app.include_router(r)

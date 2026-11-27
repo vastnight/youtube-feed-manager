@@ -22,7 +22,15 @@ def run_migrations_online() -> None:
 
 
 def _run(connection) -> None:  # type: ignore[no-untyped-def]
-    context.configure(connection=connection, target_metadata=target_metadata, render_as_batch=True)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        render_as_batch=True,
+        # FTS5 virtual table and its shadow tables are managed by hand in migration 0003.
+        include_name=lambda name, type_, _parent: (
+            not (type_ == "table" and bool(name) and str(name).startswith("videos_fts"))
+        ),
+    )
     with context.begin_transaction():
         context.run_migrations()
 

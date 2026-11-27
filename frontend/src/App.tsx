@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { cn } from "@/lib/cn";
+import { ChannelsPage } from "@/features/channels/ChannelsPage";
 
 const NAV = [
   { to: "/feed", label: "Feed" },
@@ -36,7 +37,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/feed" replace />} />
           <Route path="/feed" element={<Placeholder title="Feed" />} />
-          <Route path="/channels" element={<Placeholder title="Channels" />} />
+          <Route path="/channels" element={<ChannelsPage />} />
           <Route path="/usage" element={<Placeholder title="Usage" />} />
           <Route path="/settings" element={<Placeholder title="Settings" />} />
         </Routes>

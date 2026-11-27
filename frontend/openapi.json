@@ -100,17 +100,191 @@
     ],
     "summary": "List Channels",
     "operationId": "list_channels_api_channels_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "all",
+        "missed",
+        "quiet",
+        "new"
+       ],
+       "type": "string",
+       "default": "all",
+       "title": "View"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "latest",
+        "az",
+        "last_watched",
+        "unwatched"
+       ],
+       "type": "string",
+       "default": "latest",
+       "title": "Sort"
+      }
+     },
+     {
+      "name": "tag_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Tag Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {
+         "type": "array",
          "items": {
           "$ref": "#/components/schemas/ChannelOut"
          },
-         "type": "array",
          "title": "Response List Channels Api Channels Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/channels/{channel_id}": {
+   "patch": {
+    "tags": [
+     "channels"
+    ],
+    "summary": "Patch Channel",
+    "operationId": "patch_channel_api_channels__channel_id__patch",
+    "parameters": [
+     {
+      "name": "channel_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Channel Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChannelPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChannelOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/channels/{channel_id}/tags": {
+   "put": {
+    "tags": [
+     "channels"
+    ],
+    "summary": "Put Channel Tags",
+    "operationId": "put_channel_tags_api_channels__channel_id__tags_put",
+    "parameters": [
+     {
+      "name": "channel_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Channel Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TagIds"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChannelOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -180,6 +354,115 @@
     }
    }
   },
+  "/api/sync": {
+   "post": {
+    "tags": [
+     "jobs"
+    ],
+    "summary": "Start Sync",
+    "operationId": "start_sync_api_sync_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sync/status": {
+   "get": {
+    "tags": [
+     "jobs"
+    ],
+    "summary": "Sync Status",
+    "operationId": "sync_status_api_sync_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SyncStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/jobs": {
+   "get": {
+    "tags": [
+     "jobs"
+    ],
+    "summary": "List Jobs",
+    "operationId": "list_jobs_api_jobs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/JobOut"
+         },
+         "type": "array",
+         "title": "Response List Jobs Api Jobs Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "jobs"
+    ],
+    "summary": "Get Job",
+    "operationId": "get_job_api_jobs__job_id__get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/settings": {
    "get": {
     "tags": [
@@ -223,6 +506,276 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AppSettings"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tags": {
+   "get": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "List Tags",
+    "operationId": "list_tags_api_tags_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TagOut"
+         },
+         "type": "array",
+         "title": "Response List Tags Api Tags Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "Create Tag",
+    "operationId": "create_tag_api_tags_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TagIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tags/{tag_id}": {
+   "patch": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "Patch Tag",
+    "operationId": "patch_tag_api_tags__tag_id__patch",
+    "parameters": [
+     {
+      "name": "tag_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Tag Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TagPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TagOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "Delete Tag",
+    "operationId": "delete_tag_api_tags__tag_id__delete",
+    "parameters": [
+     {
+      "name": "tag_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Tag Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tags/{tag_id}/merge": {
+   "post": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "Merge Tag",
+    "operationId": "merge_tag_api_tags__tag_id__merge_post",
+    "parameters": [
+     {
+      "name": "tag_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Tag Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MergeIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tags/suggestions": {
+   "get": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "List Suggestions",
+    "operationId": "list_suggestions_api_tags_suggestions_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SuggestionOut"
+         },
+         "type": "array",
+         "title": "Response List Suggestions Api Tags Suggestions Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tags/suggestions/{sid}/{action}": {
+   "post": {
+    "tags": [
+     "tags"
+    ],
+    "summary": "Decide Suggestion",
+    "operationId": "decide_suggestion_api_tags_suggestions__sid___action__post",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Sid"
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Action"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuggestionOut"
         }
        }
       }
@@ -814,6 +1367,53 @@
        }
       ],
       "title": "Last Upload At"
+     },
+     "last_watched_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Watched At"
+     },
+     "watch_count": {
+      "type": "integer",
+      "title": "Watch Count"
+     },
+     "unwatched_count": {
+      "type": "integer",
+      "title": "Unwatched Count"
+     },
+     "new_count": {
+      "type": "integer",
+      "title": "New Count"
+     },
+     "tag_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Tag Ids"
+     },
+     "less_of_this": {
+      "type": "boolean",
+      "title": "Less Of This"
+     },
+     "skip_video_ai": {
+      "type": "boolean",
+      "title": "Skip Video Ai"
+     },
+     "missed": {
+      "type": "boolean",
+      "title": "Missed"
+     },
+     "quiet": {
+      "type": "boolean",
+      "title": "Quiet"
      }
     },
     "type": "object",
@@ -823,9 +1423,46 @@
      "handle",
      "thumbnail_url",
      "subscriber_count",
-     "last_upload_at"
+     "last_upload_at",
+     "last_watched_at",
+     "watch_count",
+     "unwatched_count",
+     "new_count",
+     "tag_ids",
+     "less_of_this",
+     "skip_video_ai",
+     "missed",
+     "quiet"
     ],
     "title": "ChannelOut"
+   },
+   "ChannelPatch": {
+    "properties": {
+     "less_of_this": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Less Of This"
+     },
+     "skip_video_ai": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Skip Video Ai"
+     }
+    },
+    "type": "object",
+    "title": "ChannelPatch"
    },
    "HTTPValidationError": {
     "properties": {
@@ -872,6 +1509,92 @@
     ],
     "title": "ImportOut"
    },
+   "JobOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "progress": {
+      "type": "integer",
+      "title": "Progress"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "payload": {
+      "title": "Payload"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "progress",
+     "total",
+     "message",
+     "error",
+     "payload",
+     "created_at",
+     "started_at",
+     "finished_at"
+    ],
+    "title": "JobOut"
+   },
    "LoginStart": {
     "properties": {
      "auth_url": {
@@ -885,6 +1608,19 @@
     ],
     "title": "LoginStart"
    },
+   "MergeIn": {
+    "properties": {
+     "into_id": {
+      "type": "integer",
+      "title": "Into Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "into_id"
+    ],
+    "title": "MergeIn"
+   },
    "PrefValue": {
     "properties": {
      "value": {
@@ -896,6 +1632,202 @@
      "value"
     ],
     "title": "PrefValue"
+   },
+   "SuggestionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "example": {
+      "type": "string",
+      "title": "Example"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "count",
+     "example"
+    ],
+    "title": "SuggestionOut"
+   },
+   "SyncStatus": {
+    "properties": {
+     "running": {
+      "type": "boolean",
+      "title": "Running"
+     },
+     "last_sync_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Sync At"
+     },
+     "job": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/JobOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "running",
+     "last_sync_at",
+     "job"
+    ],
+    "title": "SyncStatus"
+   },
+   "TagIds": {
+    "properties": {
+     "tag_ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Tag Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tag_ids"
+    ],
+    "title": "TagIds"
+   },
+   "TagIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Description",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "TagIn"
+   },
+   "TagOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "channel_count": {
+      "type": "integer",
+      "title": "Channel Count",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "color",
+     "description"
+    ],
+    "title": "TagOut"
+   },
+   "TagPatch": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "type": "object",
+    "title": "TagPatch"
    },
    "ValidationError": {
     "properties": {
