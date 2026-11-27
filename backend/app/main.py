@@ -14,6 +14,8 @@ from app.channels import router as channels_router
 from app.config import get_settings
 from app.db import get_engine
 from app.imports import router as imports_router
+from app.jobs import router as jobs_router
+from app.jobs import tasks
 from app.settings import router as settings_router
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -22,7 +24,10 @@ FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     migrate.upgrade(get_engine())
+    if get_settings().start_scheduler:
+        tasks.start_scheduler()
     yield
+    tasks.stop_scheduler()
 
 
 def create_app() -> FastAPI:
@@ -37,6 +42,7 @@ def create_app() -> FastAPI:
         auth_router.router,
         channels_router.router,
         imports_router.router,
+        jobs_router.router,
         settings_router.router,
         prefs.router,
     ):

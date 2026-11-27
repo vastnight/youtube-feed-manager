@@ -20,6 +20,11 @@ def read_settings(db: Session = Depends(get_db)) -> AppSettings:
 @router.patch("")
 def patch_settings(patch: AppSettingsPatch, db: Session = Depends(get_db)) -> AppSettings:
     try:
-        return update_app_settings(db, patch)
+        updated = update_app_settings(db, patch)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+    if patch.sync_interval_minutes:
+        from app.jobs.tasks import reschedule
+
+        reschedule(updated.sync_interval_minutes)
+    return updated
