@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
@@ -87,7 +88,7 @@ def out(r: service.Row) -> VideoOut:
         reasons=r.reasons,
         mood=r.mood,
         missed_channel=r.missed_channel,
-        classified=getattr(r, "classified", False),
+        classified=r.classified,
     )
 
 
@@ -184,6 +185,30 @@ def opened(body: OpenedIn, db: Session = Depends(get_db)) -> OpenedOut:
 @router.post("/opened/undo")
 def undo_opened(body: UndoIn, db: Session = Depends(get_db)) -> dict[str, int]:
     return {"count": watch.undo_opened(db, body.undo_token)}
+
+
+class MoodIn(BaseModel):
+    mood: Literal["light", "neutral", "heavy"] | None
+
+
+@router.put("/{video_id}/mood")
+def put_mood(video_id: str, body: MoodIn, db: Session = Depends(get_db)) -> MoodIn:
+    """Manual corrections win over AI (source='manual'); null clears the label."""
+    from app.classification.models import VideoMood
+
+    v = db.get(Video, _ids([video_id])[0])
+    if v is None:
+        raise HTTPException(404, "Video not found")
+    vm = db.get(VideoMood, v.id)
+    if body.mood is None:
+        if vm is not None:
+            db.delete(vm)
+    elif vm is None:
+        db.add(VideoMood(video_id=v.id, mood=body.mood, confidence=1.0, source="manual"))
+    else:
+        vm.mood, vm.source, vm.confidence = body.mood, "manual", 1.0
+    db.commit()
+    return body
 
 
 @router.put("/{video_id}/tags")

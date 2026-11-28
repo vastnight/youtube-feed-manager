@@ -14,6 +14,7 @@ from app.auth import router as auth_router
 from app.channels import router as channels_router
 from app.classification import channels as _channel_ai  # noqa: F401  (registers jobs)
 from app.classification import router as ai_router
+from app.classification import videos as _video_ai  # noqa: F401  (registers jobs, feed hook)
 from app.config import get_settings
 from app.db import get_engine, session_factory
 from app.imports import router as imports_router

@@ -46,6 +46,7 @@ class Row:
     reasons: list[str] = field(default_factory=list)
     mood: str | None = None
     missed_channel: bool = False
+    classified: bool = False
 
 
 def _fts_ids(db: Session, q: str) -> set[str]:

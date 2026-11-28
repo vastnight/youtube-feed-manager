@@ -436,6 +436,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/videos/{video_id}/mood": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Mood
+         * @description Manual corrections win over AI (source='manual'); null clears the label.
+         */
+        put: operations["put_mood_api_videos__video_id__mood_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/videos/{video_id}/tags": {
         parameters: {
             query?: never;
@@ -1136,6 +1156,11 @@ export interface components {
         MergeIn: {
             /** Into Id */
             into_id: number;
+        };
+        /** MoodIn */
+        MoodIn: {
+            /** Mood */
+            mood: ("light" | "neutral" | "heavy") | null;
         };
         /** OpenedIn */
         OpenedIn: {
@@ -2136,6 +2161,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: number;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_mood_api_videos__video_id__mood_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                video_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoodIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodIn"];
                 };
             };
             /** @description Validation Error */

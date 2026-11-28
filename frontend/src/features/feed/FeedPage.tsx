@@ -81,6 +81,7 @@ export function FeedPage() {
   const cards: CardProps[] = videos.map((v) => ({
     video: v,
     tagName,
+    videoAi: !!first?.has_mood,
     selected: selected.includes(v.id),
     selecting: selected.length > 0,
     onToggle: () => toggle(v.id),

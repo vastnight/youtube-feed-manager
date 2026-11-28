@@ -1196,6 +1196,59 @@
     }
    }
   },
+  "/api/videos/{video_id}/mood": {
+   "put": {
+    "tags": [
+     "videos"
+    ],
+    "summary": "Put Mood",
+    "description": "Manual corrections win over AI (source='manual'); null clears the label.",
+    "operationId": "put_mood_api_videos__video_id__mood_put",
+    "parameters": [
+     {
+      "name": "video_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Video Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MoodIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MoodIn"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/videos/{video_id}/tags": {
    "put": {
     "tags": [
@@ -2963,6 +3016,31 @@
      "into_id"
     ],
     "title": "MergeIn"
+   },
+   "MoodIn": {
+    "properties": {
+     "mood": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "light",
+         "neutral",
+         "heavy"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mood"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mood"
+    ],
+    "title": "MoodIn"
    },
    "OpenedIn": {
     "properties": {

@@ -1,5 +1,6 @@
 import { Bookmark, BookmarkCheck, Check, CircleCheck, EyeOff, Feather, Mountain } from "lucide-react";
 import type { Tag, Video } from "@/api/types";
+import { VideoAiControls } from "./VideoAiControls";
 import { cn } from "@/lib/cn";
 import { compact, duration, thumbUrl, timeAgo } from "@/lib/format";
 
@@ -11,6 +12,7 @@ export type CardProps = {
   onOpen: () => void;
   onState: (s: { watched?: boolean; saved?: boolean; hidden?: boolean }) => void;
   tagName: Map<number, string>;
+  videoAi?: boolean;
 };
 
 export function MoodIcon({ mood }: { mood: string | null | undefined }) {
@@ -123,9 +125,9 @@ export function ListRow(p: CardProps) {
           ))}
         </div>
       </div>
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-2" onClick={(e) => e.stopPropagation()}>
         <Score v={v} />
-        <MoodIcon mood={v.mood} />
+        {p.videoAi && <VideoAiControls video={v} />}
         <button className="text-muted hover:text-accent" title={v.saved ? "Unsave" : "Save"} onClick={(e) => (e.stopPropagation(), p.onState({ saved: !v.saved }))}>
           {v.saved ? <BookmarkCheck className="size-4 text-accent" /> : <Bookmark className="size-4" />}
         </button>
