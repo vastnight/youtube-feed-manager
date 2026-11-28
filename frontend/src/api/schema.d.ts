@@ -453,6 +453,132 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/classify/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Classify Estimate */
+        post: operations["classify_estimate_api_classify_estimate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Classify */
+        post: operations["classify_api_classify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ai Status */
+        get: operations["ai_status_api_ai_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Resume */
+        post: operations["ai_resume_api_ai_resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ai/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Test
+         * @description Checks key and model with a free call (models.retrieve).
+         */
+        post: operations["ai_test_api_ai_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/ai-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Key
+         * @description Write-only: the key is never sent back (plan §9a).
+         */
+        put: operations["set_key_api_settings_ai_key_put"];
+        post?: never;
+        /** Delete Key */
+        delete: operations["delete_key_api_settings_ai_key_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage */
+        get: operations["usage_api_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/prefs": {
         parameters: {
             query?: never;
@@ -491,6 +617,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AiStatus */
+        AiStatus: {
+            /** State */
+            state: string;
+            /** Message */
+            message: string;
+            /** Kind */
+            kind: string | null;
+            /** Until */
+            until: string | null;
+            /** Failures */
+            failures: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Key Set */
+            key_set: boolean;
+        };
         /** AppSettings */
         AppSettings: {
             /**
@@ -717,6 +860,37 @@ export interface components {
             /** Skip Video Ai */
             skip_video_ai?: boolean | null;
         };
+        /** ClassifyIn */
+        ClassifyIn: {
+            /**
+             * Scope
+             * @default channels
+             * @enum {string}
+             */
+            scope: "channels" | "videos";
+            /** Channel Ids */
+            channel_ids?: string[];
+            /** Video Ids */
+            video_ids?: string[];
+            /**
+             * Rerun
+             * @default false
+             */
+            rerun: boolean;
+        };
+        /** EstimateOut */
+        EstimateOut: {
+            /** Items */
+            items: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Cost */
+            cost: number;
+            /** Currency */
+            currency: string;
+        };
         /** Filters */
         Filters: {
             /**
@@ -806,6 +980,39 @@ export interface components {
             /** Finished At */
             finished_at: string | null;
         };
+        /** JobStarted */
+        JobStarted: {
+            /** Job Id */
+            job_id: number;
+        };
+        /** KeyIn */
+        KeyIn: {
+            /** Api Key */
+            api_key: string;
+        };
+        /** LLMUsageOut */
+        LLMUsageOut: {
+            /** Today Cost */
+            today_cost: number;
+            /** Month Cost */
+            month_cost: number;
+            /** Daily Budget */
+            daily_budget: number;
+            /** Monthly Budget */
+            monthly_budget: number;
+            /** Currency */
+            currency: string;
+            /** By Purpose */
+            by_purpose: components["schemas"]["PurposeUsage"][];
+            /** Enabled */
+            enabled: boolean;
+            /** Key Set */
+            key_set: boolean;
+            /** Status */
+            status: {
+                [key: string]: unknown;
+            };
+        };
         /** LoginStart */
         LoginStart: {
             /** Auth Url */
@@ -828,10 +1035,28 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** OperationUnits */
+        OperationUnits: {
+            /** Operation */
+            operation: string;
+            /** Units */
+            units: number;
+        };
         /** PrefValue */
         PrefValue: {
             /** Value */
             value: unknown;
+        };
+        /** PurposeUsage */
+        PurposeUsage: {
+            /** Purpose */
+            purpose: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Cost */
+            cost: number;
         };
         /** StatePatch */
         StatePatch: {
@@ -908,6 +1133,11 @@ export interface components {
             /** Undo Token */
             undo_token: string;
         };
+        /** UsageOut */
+        UsageOut: {
+            youtube: components["schemas"]["YouTubeUsage"];
+            llm: components["schemas"]["LLMUsageOut"];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -973,6 +1203,24 @@ export interface components {
             has_scores: boolean;
             /** Has Mood */
             has_mood: boolean;
+        };
+        /** YouTubeUsage */
+        YouTubeUsage: {
+            /** Units Today */
+            units_today: number;
+            /** Soft Limit */
+            soft_limit: number;
+            /** Hard Limit */
+            hard_limit: number;
+            /** By Operation */
+            by_operation: components["schemas"]["OperationUnits"][];
+            /** Paused Until */
+            paused_until: string | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
         };
     };
     responses: never;
@@ -1800,6 +2048,201 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    classify_estimate_api_classify_estimate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    classify_api_classify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_status_api_ai_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+        };
+    };
+    ai_resume_api_ai_resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+        };
+    };
+    ai_test_api_ai_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+        };
+    };
+    set_key_api_settings_ai_key_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_key_api_settings_ai_key_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    usage_api_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
                 };
             };
         };

@@ -11,6 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from app import migrate, prefs
 from app.auth import router as auth_router
 from app.channels import router as channels_router
+from app.classification import channels as _channel_ai  # noqa: F401  (registers jobs)
+from app.classification import router as ai_router
 from app.config import get_settings
 from app.db import get_engine, session_factory
 from app.imports import router as imports_router
@@ -20,6 +22,7 @@ from app.security import middleware
 from app.settings import router as settings_router
 from app.tags import router as tags_router
 from app.tags.service import seed_starter_tags
+from app.usage import router as usage_router
 from app.videos import router as videos_router
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -60,6 +63,8 @@ def create_app() -> FastAPI:
         settings_router.router,
         tags_router.router,
         videos_router.router,
+        ai_router.router,
+        usage_router.router,
         prefs.router,
     ):
         app.include_router(r)
