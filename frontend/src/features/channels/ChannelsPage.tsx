@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Search, Tag as TagIcon } from "lucide-react";
+import { Search, Tag as TagIcon, ThumbsDown } from "lucide-react";
 import { api, unwrap } from "@/api/client";
 import { useTags } from "@/api/hooks";
 import type { Channel } from "@/api/types";
@@ -59,6 +59,7 @@ export function ChannelsPage({ aside }: { aside?: React.ReactNode }) {
                 <th className="px-4 py-2.5 font-medium">Latest upload</th>
                 <th className="px-4 py-2.5 font-medium">Last watched</th>
                 <th className="px-4 py-2.5 text-right font-medium">Unwatched</th>
+                <th className="w-8" />
               </tr>
             </thead>
             <tbody>
@@ -67,7 +68,7 @@ export function ChannelsPage({ aside }: { aside?: React.ReactNode }) {
               ))}
               {!isLoading && channels.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-muted">
+                  <td colSpan={6} className="px-4 py-10 text-center text-muted">
                     No channels here. Import your subscriptions from Settings.
                   </td>
                 </tr>
@@ -91,6 +92,11 @@ function ChannelRow({ channel: c, tagName }: { channel: Channel; tagName: Map<nu
       unwrap(api.PUT("/api/channels/{channel_id}/tags", { params: { path: { channel_id: c.id } }, body: { tag_ids } })),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["channels"] }),
   });
+  const less = useMutation({
+    mutationFn: (less_of_this: boolean) =>
+      unwrap(api.PATCH("/api/channels/{channel_id}", { params: { path: { channel_id: c.id } }, body: { less_of_this } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["channels"] }),
+  });
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
@@ -99,7 +105,7 @@ function ChannelRow({ channel: c, tagName }: { channel: Channel; tagName: Map<nu
   }, [open]);
 
   return (
-    <tr className="border-t border-line bg-surface-2/40 transition-colors duration-200 hover:bg-surface-2">
+    <tr className="group border-t border-line bg-surface-2/40 transition-colors duration-200 hover:bg-surface-2">
       <td className="px-4 py-2.5">
         <button className="flex items-center gap-3 text-left" onClick={() => navigate(`/feed?channel=${c.id}`)} title="Show this channel's videos">
           {c.thumbnail_url ? (
@@ -136,6 +142,15 @@ function ChannelRow({ channel: c, tagName }: { channel: Channel; tagName: Map<nu
       <td className="px-4 py-2.5 text-muted">{timeAgo(c.last_upload_at)}</td>
       <td className="px-4 py-2.5 text-muted">{timeAgo(c.last_watched_at)}</td>
       <td className="px-4 py-2.5 text-right">{c.unwatched_count || ""}</td>
+      <td className="px-2 py-2.5">
+        <button
+          title={c.less_of_this ? "Ranked lower. Click to undo" : "Less of this channel"}
+          onClick={() => less.mutate(!c.less_of_this)}
+          className={c.less_of_this ? "text-heavy" : "text-muted opacity-0 group-hover:opacity-100"}
+        >
+          <ThumbsDown className="size-4" />
+        </button>
+      </td>
     </tr>
   );
 }

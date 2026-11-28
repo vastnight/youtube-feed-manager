@@ -106,8 +106,14 @@ def query_rows(db: Session, f: VideoQuery) -> list[Row]:
     return rows
 
 
+def _relevance(db: Session, rows: list[Row], f: VideoQuery) -> list[Row]:
+    from app.videos import scoring
+
+    return scoring.enrich(db, rows, f)
+
+
 # Optional modules (mood, relevance) add fields and filters here.
-enrich_hooks: list[Any] = []
+enrich_hooks: list[Any] = [_relevance]
 
 
 def _mark_missed(db: Session, rows: list[Row]) -> None:

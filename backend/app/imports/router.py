@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.auth.service import AuthError
 from app.channels import importer
 from app.db import get_db
+from app.watch import takeout
 from app.youtube.client import YouTubeClient, YouTubeError
 from app.youtube.quota import QuotaError
 
@@ -59,6 +60,15 @@ async def import_takeout(file: UploadFile, db: Session = Depends(get_db)) -> Imp
                 added=res.added,
                 detail=f"{res.total} subscriptions imported, {res.added} new.",
             )
+        if name.endswith(".json"):
+            wh = takeout.import_watch_history(db, raw)
+            return ImportOut(
+                kind="watch_history",
+                total=wh.total,
+                added=wh.added,
+                detail=f"{wh.total} views read, {wh.added} new, {wh.matched} library videos "
+                "marked watched.",
+            )
     except (ValueError, UnicodeDecodeError) as e:
         raise HTTPException(422, str(e)) from e
-    raise HTTPException(422, "Pick subscriptions.csv from your Google Takeout export.")
+    raise HTTPException(422, "Pick subscriptions.csv or watch-history.json from Google Takeout.")

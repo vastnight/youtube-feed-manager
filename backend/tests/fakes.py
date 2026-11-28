@@ -14,15 +14,23 @@ class FakeProvider:
         self.chat_calls: list[list[dict[str, Any]]] = []
         self.error: Exception | None = None
 
-    def structured(self, *, model: str, system: str, user: str, schema: dict[str, Any],
-                   max_tokens: int) -> StructuredResult:
+    def structured(
+        self, *, model: str, system: str, user: str, schema: dict[str, Any], max_tokens: int
+    ) -> StructuredResult:
         self.calls.append(user)
         if self.error:
             raise self.error
         return StructuredResult(self.respond(user), Usage(1000, 100))
 
-    def chat(self, *, model: str, system: str, messages: list[dict[str, Any]],
-             tools: list[dict[str, Any]], max_tokens: int) -> ChatTurn:
+    def chat(
+        self,
+        *,
+        model: str,
+        system: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        max_tokens: int,
+    ) -> ChatTurn:
         self.chat_calls.append(list(messages))
         return self.chat_script.pop(0)
 

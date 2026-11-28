@@ -21,14 +21,27 @@ A = "UC" + "d" * 22
 
 def respond(user: str) -> dict:
     ids = re.findall(r'"channel_id": "(UC[^"]+)"', user)
-    return {"channels": [
-        {"channel_id": i, "tags": [{"name": "cooking", "confidence": 0.9},
-                                   {"name": "Space", "confidence": 0.3},
-                                   {"name": "Knitting", "confidence": 0.8}],
-         "suggested_new_tags": ["Sourdough"]}
-        for i in ids
-    ] + [{"channel_id": "UC" + "z" * 22, "tags": [{"name": "News", "confidence": 1}],
-          "suggested_new_tags": []}]}
+    return {
+        "channels": [
+            {
+                "channel_id": i,
+                "tags": [
+                    {"name": "cooking", "confidence": 0.9},
+                    {"name": "Space", "confidence": 0.3},
+                    {"name": "Knitting", "confidence": 0.8},
+                ],
+                "suggested_new_tags": ["Sourdough"],
+            }
+            for i in ids
+        ]
+        + [
+            {
+                "channel_id": "UC" + "z" * 22,
+                "tags": [{"name": "News", "confidence": 1}],
+                "suggested_new_tags": [],
+            }
+        ]
+    }
 
 
 @pytest.fixture

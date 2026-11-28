@@ -453,6 +453,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Interests */
+        get: operations["list_interests_api_interests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/interests/{tag_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Interest */
+        put: operations["set_interest_api_interests__tag_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/feedback/pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pick Stats */
+        get: operations["pick_stats_api_feedback_pick_get"];
+        put?: never;
+        /** Pick Feedback */
+        post: operations["pick_feedback_api_feedback_pick_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/classify/estimate": {
         parameters: {
             query?: never;
@@ -891,6 +943,14 @@ export interface components {
             /** Currency */
             currency: string;
         };
+        /** ExplicitIn */
+        ExplicitIn: {
+            /**
+             * Explicit
+             * @enum {integer}
+             */
+            explicit: -1 | 0 | 1;
+        };
         /** Filters */
         Filters: {
             /**
@@ -951,6 +1011,20 @@ export interface components {
             added: number;
             /** Detail */
             detail: string;
+        };
+        /** Interest */
+        Interest: {
+            /** Tag Id */
+            tag_id: number;
+            /** Name */
+            name: string;
+            /** Weight */
+            weight: number;
+            /**
+             * Explicit
+             * @enum {integer}
+             */
+            explicit: -1 | 0 | 1;
         };
         /** JobOut */
         JobOut: {
@@ -1041,6 +1115,24 @@ export interface components {
             operation: string;
             /** Units */
             units: number;
+        };
+        /** PickIn */
+        PickIn: {
+            /** Video Id */
+            video_id: string;
+            /** Rank */
+            rank: number;
+            /** Good */
+            good: boolean;
+        };
+        /** PickStats */
+        PickStats: {
+            /** Answered */
+            answered: number;
+            /** Good */
+            good: number;
+            /** Precision At 10 */
+            precision_at_10: number | null;
         };
         /** PrefValue */
         PrefValue: {
@@ -2039,6 +2131,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TagIds"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_interests_api_interests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interest"][];
+                };
+            };
+        };
+    };
+    set_interest_api_interests__tag_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tag_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExplicitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplicitIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pick_stats_api_feedback_pick_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickStats"];
+                };
+            };
+        };
+    };
+    pick_feedback_api_feedback_pick_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickStats"];
                 };
             };
             /** @description Validation Error */

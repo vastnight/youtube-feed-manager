@@ -7,6 +7,7 @@ import { useTags } from "@/api/hooks";
 import type { Video } from "@/api/types";
 import { Button, Chip, Input, Segmented, Select } from "@/components/ui";
 import { type CardProps, CompactTable, GridCard, ListRow } from "./VideoCard";
+import { GoodPick } from "./GoodPick";
 import { useFeedActions } from "./useFeedActions";
 
 type Layout = "grid" | "list" | "compact";
@@ -147,6 +148,7 @@ export function FeedPage() {
       </div>
 
       <div className="px-6 pt-5">
+        {sort === "relevance" && videos.length >= 10 && <GoodPick videos={videos} />}
         {(layout === "grid" || format === "short") && (
           <div className={format === "short" ? "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4" : "grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-x-4 gap-y-6"}>
             {cards.map((c) => <GridCard key={c.video.id} {...c} />)}

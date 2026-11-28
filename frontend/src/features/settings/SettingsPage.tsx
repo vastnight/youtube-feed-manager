@@ -7,6 +7,7 @@ import type { AppSettings } from "@/api/types";
 import { Button, Card, Input } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { AiSettings } from "./AiSettings";
+import { Interests } from "./Interests";
 import { TagManager } from "./TagManager";
 
 export function SettingsPage() {
@@ -16,6 +17,7 @@ export function SettingsPage() {
       <Account />
       <Imports />
       <SyncSettings />
+      <Interests />
       <AiSettings />
       <TagManager />
     </div>

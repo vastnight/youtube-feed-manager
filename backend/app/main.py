@@ -23,6 +23,7 @@ from app.settings import router as settings_router
 from app.tags import router as tags_router
 from app.tags.service import seed_starter_tags
 from app.usage import router as usage_router
+from app.videos import interests_router
 from app.videos import router as videos_router
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
         settings_router.router,
         tags_router.router,
         videos_router.router,
+        interests_router.router,
         ai_router.router,
         usage_router.router,
         prefs.router,
