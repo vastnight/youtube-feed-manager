@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import migrate, prefs
+from app.assistant import router as chat_router
 from app.auth import router as auth_router
 from app.channels import router as channels_router
 from app.classification import channels as _channel_ai  # noqa: F401  (registers jobs)
@@ -67,6 +68,7 @@ def create_app() -> FastAPI:
         interests_router.router,
         ai_router.router,
         usage_router.router,
+        chat_router.router,
         prefs.router,
     ):
         app.include_router(r)

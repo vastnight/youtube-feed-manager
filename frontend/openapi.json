@@ -1599,6 +1599,82 @@
     }
    }
   },
+  "/api/chat": {
+   "get": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Get Chat",
+    "operationId": "get_chat_api_chat_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ChatOut"
+         },
+         "type": "array",
+         "title": "Response Get Chat Api Chat Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Post Chat",
+    "operationId": "post_chat_api_chat_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Clear Chat",
+    "operationId": "clear_chat_api_chat_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
   "/api/prefs": {
    "get": {
     "tags": [
@@ -2097,6 +2173,21 @@
     "type": "object",
     "title": "AppSettingsPatch"
    },
+   "AskIn": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "AskIn"
+   },
    "AuthStatus": {
     "properties": {
      "configured": {
@@ -2383,6 +2474,39 @@
     },
     "type": "object",
     "title": "ChannelPatch"
+   },
+   "ChatOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "tool_calls": {
+      "title": "Tool Calls"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "role",
+     "content",
+     "tool_calls",
+     "created_at"
+    ],
+    "title": "ChatOut"
    },
    "ClassifyIn": {
     "properties": {
