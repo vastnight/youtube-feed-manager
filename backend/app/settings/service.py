@@ -10,7 +10,6 @@ from app.state import get_state, set_state
 
 class AppSettings(BaseModel):
     # Sync
-    sync_interval_minutes: int = Field(60, ge=15, le=1440)
     window_days: int = Field(30, ge=1, le=30)
     quota_soft_limit: int = Field(5000, ge=100, le=10000)
     quota_hard_limit: int = Field(9000, ge=100, le=10000)
@@ -39,7 +38,7 @@ class AppSettings(BaseModel):
 class AppSettingsPatch(BaseModel):
     model_config = {"extra": "forbid"}
 
-    sync_interval_minutes: int | None = Field(None, ge=15, le=1440)
+    window_days: int | None = Field(None, ge=1, le=30)
     quota_soft_limit: int | None = Field(None, ge=100, le=10000)
     quota_hard_limit: int | None = Field(None, ge=100, le=10000)
     ai_enabled: bool | None = None

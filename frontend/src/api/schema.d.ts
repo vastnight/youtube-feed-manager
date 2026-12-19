@@ -728,11 +728,6 @@ export interface components {
         /** AppSettings */
         AppSettings: {
             /**
-             * Sync Interval Minutes
-             * @default 60
-             */
-            sync_interval_minutes: number;
-            /**
              * Window Days
              * @default 30
              */
@@ -831,8 +826,8 @@ export interface components {
         };
         /** AppSettingsPatch */
         AppSettingsPatch: {
-            /** Sync Interval Minutes */
-            sync_interval_minutes?: number | null;
+            /** Window Days */
+            window_days?: number | null;
             /** Quota Soft Limit */
             quota_soft_limit?: number | null;
             /** Quota Hard Limit */

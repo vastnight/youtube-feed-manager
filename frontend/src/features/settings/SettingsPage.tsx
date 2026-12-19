@@ -149,9 +149,26 @@ function SyncSettings() {
   return (
     <Card>
       <h2 className="mb-2 font-medium">Sync and YouTube quota</h2>
-      {num("sync_interval_minutes", "Sync every (minutes)", "New uploads come from RSS feeds, which cost no quota.")}
-      {num("quota_soft_limit", "Soft limit (units/day)", "Scheduled syncs stop here.")}
-      {num("quota_hard_limit", "Hard limit (units/day)", "Manual syncs stop here too. YouTube's own limit is 10,000.")}
+      <label className="flex items-center justify-between gap-4 py-1.5 text-sm">
+        <span>
+          How far back to sync
+          <span className="block text-xs text-muted">
+            Shorter is faster and uses less quota. Older videos are removed at the daily cleanup (saved ones are kept).
+          </span>
+        </span>
+        <select
+          className="rounded-md border border-line bg-surface-1 px-2 py-1.5 text-sm"
+          value={s.window_days}
+          onChange={(e) => patch.mutate({ window_days: Number(e.target.value) })}
+        >
+          {[1, 3, 7, 14, 30].map((d) => (
+            <option key={d} value={d}>{d === 1 ? "1 day" : `${d} days`}</option>
+          ))}
+        </select>
+      </label>
+      <p className="pb-1 text-sm text-muted">Syncing is manual: use the Sync button in the header. New uploads come from RSS feeds, which cost no quota.</p>
+      {num("quota_soft_limit", "Daily target (units/day)", "Shown on the Usage screen as a warning level.")}
+      {num("quota_hard_limit", "Hard limit (units/day)", "Syncs stop here. YouTube's own limit is 10,000.")}
       <label className="flex items-center justify-between py-1.5 text-sm">
         Reduce motion
         <input type="checkbox" className="accent-accent" checked={s.reduce_motion} onChange={(e) => patch.mutate({ reduce_motion: e.target.checked })} />

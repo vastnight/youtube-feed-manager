@@ -1865,13 +1865,6 @@
    },
    "AppSettings": {
     "properties": {
-     "sync_interval_minutes": {
-      "type": "integer",
-      "maximum": 1440.0,
-      "minimum": 15.0,
-      "title": "Sync Interval Minutes",
-      "default": 60
-     },
      "window_days": {
       "type": "integer",
       "maximum": 30.0,
@@ -1991,18 +1984,18 @@
    },
    "AppSettingsPatch": {
     "properties": {
-     "sync_interval_minutes": {
+     "window_days": {
       "anyOf": [
        {
         "type": "integer",
-        "maximum": 1440.0,
-        "minimum": 15.0
+        "maximum": 30.0,
+        "minimum": 1.0
        },
        {
         "type": "null"
        }
       ],
-      "title": "Sync Interval Minutes"
+      "title": "Window Days"
      },
      "quota_soft_limit": {
       "anyOf": [

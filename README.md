@@ -29,8 +29,8 @@ questions about channels you're subscribed to. Videos open on YouTube; nothing i
 ## Quotas and costs
 
 - **YouTube quota** (10,000 free units/day): every API call goes through one client that checks
-  limits first and logs units. Scheduled syncs stop at a soft limit (5,000), manual ones at a
-  hard limit (9,000). New uploads come from RSS feeds (0 units); `search.list` (100 units) is
+  limits first and logs units. Syncing is manual (the Sync button) and stops at a hard limit
+  (9,000, configurable). New uploads come from RSS feeds (0 units); `search.list` (100 units) is
   never used. On `quotaExceeded`, syncing pauses until the Pacific-midnight reset.
 - **AI spend**: each request is estimated before sending and refused if it would cross your
   daily or monthly budget (checked server-side). Real token counts are logged; the Usage screen

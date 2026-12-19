@@ -7,9 +7,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy.orm import Session
 
 from app.auth.service import AuthExpired
-from app.db import session_factory
 from app.jobs import runner
-from app.settings.service import get_app_settings
 from app.youtube import quota, sync
 
 log = logging.getLogger(__name__)
@@ -48,18 +46,12 @@ def _scheduled(kind: str) -> None:
 
 
 def start_scheduler() -> None:
+    """Syncing is manual (the Sync button). Only the daily prune runs on a schedule: it's local
+    cleanup that keeps YouTube data within the 30-day policy (plan §4.5)."""
     global _scheduler
-    with session_factory()() as db:
-        minutes = get_app_settings(db).sync_interval_minutes
     _scheduler = BackgroundScheduler()
-    _scheduler.add_job(_scheduled, "interval", minutes=minutes, args=["sync"], id="sync")
     _scheduler.add_job(_scheduled, "interval", hours=24, args=["prune"], id="prune")
     _scheduler.start()
-
-
-def reschedule(minutes: int) -> None:
-    if _scheduler:
-        _scheduler.reschedule_job("sync", trigger="interval", minutes=minutes)
 
 
 def stop_scheduler() -> None:

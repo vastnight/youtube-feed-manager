@@ -29,7 +29,7 @@ export function UsagePage() {
         </p>
         <Meter value={yt.units_today} max={yt.soft_limit} warn={yt.soft_limit * 0.8} />
         <p className="mt-2 text-xs text-muted">
-          Scheduled syncs stop at {yt.soft_limit.toLocaleString()}, manual ones at {yt.hard_limit.toLocaleString()}. Resets {timeAgo(yt.resets_at)}.
+          Syncs stop at {yt.hard_limit.toLocaleString()} units. Resets {timeAgo(yt.resets_at)}.
         </p>
         {yt.paused_until && <p className="mt-2 text-sm text-light">Quota exhausted: syncing resumes {timeAgo(yt.paused_until)}.</p>}
         <table className="mt-4 w-full text-sm">
