@@ -70,7 +70,7 @@ def run_batches[T, M: BaseModel](
         in_tokens = provider.count_tokens(model=model, system=system, user=user)
         out_tokens = out_per_item * len(batch) + 200
         try:
-            llm.check_budget(db, llm.cost(s, in_tokens, out_tokens))
+            llm.check_budget(db, llm.cost(s, in_tokens, out_tokens), provider)
         except AIUnavailable as e:
             return done, str(e)
         if s.dry_run:
@@ -81,6 +81,7 @@ def run_batches[T, M: BaseModel](
                 usage=Usage(in_tokens, out_tokens),
                 items=len(batch),
                 status="dry_run",
+                provider=provider,
             )
             done += len(batch)
             continue
@@ -95,18 +96,25 @@ def run_batches[T, M: BaseModel](
                     max_tokens=out_tokens + 4000,
                 )
             except LLMError as e:
-                llm.on_failure(db, e)
+                llm.on_failure(db, e, provider)
                 return done, str(e)
-            llm.record(db, purpose=purpose, model=model, usage=res.usage, items=len(batch))
+            llm.record(
+                db,
+                purpose=purpose,
+                model=model,
+                usage=res.usage,
+                items=len(batch),
+                provider=provider,
+            )
             try:
                 parsed = result_model.model_validate(res.data)
                 break
             except ValidationError:
                 if attempt == 1:
-                    llm.on_failure(db, RetryableLLMError("output failed validation"))
+                    llm.on_failure(db, RetryableLLMError("output failed validation"), provider)
         if parsed is None:
             continue
-        llm.on_success(db)
+        llm.on_success(db, provider)
         apply(batch, parsed)
         done += len(batch)
     return done, None

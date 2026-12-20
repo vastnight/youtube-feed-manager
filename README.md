@@ -50,6 +50,11 @@ make install
 make dev               # API on http://localhost:8000, UI on http://localhost:5173
 ```
 
+With a local model (Ollama) for AI without an API key, or as a free fallback:
+`make dev LOCAL=ollama` starts Ollama if needed and pulls `qwen3:4b` (another one:
+`OLLAMA_MODEL=gemma3:4b`). Then in Settings pick "Local model only", or keep Anthropic and turn
+on "Fall back to a local model".
+
 Other targets: `make test`, `make lint`, `make typecheck`, `make gen-api` (regenerates the
 frontend's API types from the backend's OpenAPI schema).
 

@@ -752,7 +752,17 @@ export interface components {
              * @default anthropic
              * @enum {string}
              */
-            ai_provider: "anthropic" | "none";
+            ai_provider: "anthropic" | "ollama" | "none";
+            /**
+             * Local Fallback
+             * @default false
+             */
+            local_fallback: boolean;
+            /**
+             * Local Model
+             * @default qwen3:4b
+             */
+            local_model: string;
             /**
              * Tagging Model
              * @default claude-haiku-5-5
@@ -835,7 +845,11 @@ export interface components {
             /** Ai Enabled */
             ai_enabled?: boolean | null;
             /** Ai Provider */
-            ai_provider?: ("anthropic" | "none") | null;
+            ai_provider?: ("anthropic" | "ollama" | "none") | null;
+            /** Local Fallback */
+            local_fallback?: boolean | null;
+            /** Local Model */
+            local_model?: string | null;
             /** Tagging Model */
             tagging_model?: string | null;
             /** Chat Model */

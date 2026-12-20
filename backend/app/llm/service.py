@@ -37,19 +37,47 @@ def api_key_set() -> bool:
     return bool(get_secret_store().get(API_KEY) or os.environ.get("ANTHROPIC_API_KEY"))
 
 
+def served_locally(p: LLMProvider | None) -> bool:
+    """True when the provider (or a fallback wrapper's current mode) runs a local model: free,
+    outside the budget, and its errors do not trip the API's circuit breaker."""
+    return bool(getattr(p, "is_local", False))
+
+
+def local_provider(s: AppSettings) -> LLMProvider:
+    from app.config import get_settings
+    from app.llm.ollama_adapter import OllamaProvider
+
+    cfg = get_settings()
+    return OllamaProvider(s.local_model, base_url=cfg.ollama_url, num_ctx=cfg.ollama_num_ctx)
+
+
 def get_provider(db: Session) -> LLMProvider:
     s = get_app_settings(db)
     if not s.ai_enabled or s.ai_provider == "none":
         raise AIUnavailable("AI is turned off in Settings.")
+    if s.ai_provider == "ollama":
+        return local_provider(s)
     st = status(db)
     if st["state"] == "paused":
+        if s.local_fallback:
+            return local_provider(s)
         raise AIUnavailable(st["message"])
     if _override is not None:
-        return _override
-    from app.llm.anthropic_adapter import AnthropicProvider
+        primary = _override
+    else:
+        from app.llm.anthropic_adapter import AnthropicProvider
 
-    key = get_secret_store().get(API_KEY)  # else the SDK reads ANTHROPIC_API_KEY / ant login
-    return AnthropicProvider(key)
+        try:  # without a key the SDK reads ANTHROPIC_API_KEY / ant login
+            primary = AnthropicProvider(get_secret_store().get(API_KEY))
+        except Exception as e:
+            if s.local_fallback:
+                return local_provider(s)
+            raise AIUnavailable(f"Could not start the AI client ({e}).") from e
+    if not s.local_fallback:
+        return primary
+    from app.llm.ollama_adapter import FallbackProvider
+
+    return FallbackProvider(primary, local_provider(s), lambda e: on_failure(db, e))
 
 
 # --- cost -----------------------------------------------------------------------------
@@ -77,28 +105,54 @@ def _month_start() -> datetime:
     return _day_start().replace(day=1)
 
 
-def check_budget(db: Session, est_cost: float) -> None:
+def check_budget(db: Session, est_cost: float, provider: LLMProvider | None = None) -> None:
     """Refuse a request that would cross the daily or monthly budget. Server-side, so even a
-    bug or a CSRF attempt stops at the cap."""
+    bug or a CSRF attempt stops at the cap. A local model is free; with the local fallback on,
+    a request over budget goes to the local model instead."""
+    if served_locally(provider):
+        return
     s = get_app_settings(db)
+    msg = None
     if spent_since(db, _day_start()) + est_cost > s.daily_budget:
-        raise AIUnavailable("AI paused: daily budget reached.")
-    if spent_since(db, _month_start()) + est_cost > s.monthly_budget:
-        raise AIUnavailable("AI paused: monthly budget reached.")
+        msg = "AI paused: daily budget reached."
+    elif spent_since(db, _month_start()) + est_cost > s.monthly_budget:
+        msg = "AI paused: monthly budget reached."
+    if msg is None:
+        return
+    force_local = getattr(provider, "force_local", None)
+    if callable(force_local):
+        force_local()
+        return
+    raise AIUnavailable(msg)
+
+
+def served_by(db: Session, provider: LLMProvider | None, model: str) -> tuple[str, str]:
+    """(provider name, model) that actually answered, for logs and classification records."""
+    if served_locally(provider):
+        return "ollama", get_app_settings(db).local_model
+    return get_app_settings(db).ai_provider, model
 
 
 def record(
-    db: Session, *, purpose: str, model: str, usage: Usage, items: int, status: str = "ok"
+    db: Session,
+    *,
+    purpose: str,
+    model: str,
+    usage: Usage,
+    items: int,
+    status: str = "ok",
+    provider: LLMProvider | None = None,
 ) -> None:
     s = get_app_settings(db)
+    name, model = served_by(db, provider, model)
     db.add(
         LLMUsage(
-            provider=s.ai_provider,
+            provider=name,
             model=model,
             purpose=purpose,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
-            est_cost=cost(s, usage.input_tokens, usage.output_tokens),
+            est_cost=0.0 if name == "ollama" else cost(s, usage.input_tokens, usage.output_tokens),
             item_count=items,
             status=status,
         )
@@ -127,12 +181,16 @@ def status(db: Session) -> dict[str, Any]:
     }
 
 
-def on_success(db: Session) -> None:
+def on_success(db: Session, provider: LLMProvider | None = None) -> None:
+    if served_locally(provider):
+        return  # the API's state is unchanged by a local answer
     if (get_state(db, "ai_status", {}) or {}).get("failures"):
         set_state(db, "ai_status", {"state": "ok", "failures": 0})
 
 
-def on_failure(db: Session, e: Exception) -> None:
+def on_failure(db: Session, e: Exception, provider: LLMProvider | None = None) -> None:
+    if served_locally(provider):
+        return  # a local model error says nothing about the API
     st = status(db)
     if isinstance(e, PermanentLLMError):
         set_state(

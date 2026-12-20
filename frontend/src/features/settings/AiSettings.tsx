@@ -26,7 +26,11 @@ export function AiSettings() {
     onSuccess: () => (setKey(""), refresh(), toast({ text: "API key saved." })),
     onError: (e) => toast({ text: (e as Error).message }),
   });
-  const test = useMutation({ mutationFn: () => unwrap(api.POST("/api/ai/test")), onSuccess: refresh });
+  const test = useMutation({
+    mutationFn: () => unwrap(api.POST("/api/ai/test")),
+    onSuccess: (st) => (refresh(), toast({ text: st.state === "paused" ? st.message : st.message || "AI is ready." })),
+    onError: (e) => toast({ text: (e as Error).message }),
+  });
   const run = useMutation({
     mutationFn: async (v: { scope: "channels" | "videos"; rerun: boolean }) => {
       const est = await unwrap(api.POST("/api/classify/estimate", { body: v }));
@@ -64,9 +68,33 @@ export function AiSettings() {
       <h2 className="mb-1 font-medium">AI tagging and chat</h2>
       <p className="mb-3 text-xs text-muted">
         Everything is stored on this computer, but with AI on, the provider (Anthropic) receives channel names, video titles and
-        descriptions for tagging, and parts of your watch history when the chat answers a question about it.
+        descriptions for tagging, and parts of your watch history when the chat answers a question about it. A local model
+        (Ollama) keeps all of it on this computer.
       </p>
       {toggle("ai_enabled", "Use AI")}
+      <label className="flex items-center justify-between py-1.5 text-sm">
+        Provider
+        <Select value={s.ai_provider} onChange={(e) => patch.mutate({ ai_provider: e.target.value as AppSettings["ai_provider"] })}>
+          <option value="anthropic">Anthropic (API key)</option>
+          <option value="ollama">Local model only (Ollama)</option>
+        </Select>
+      </label>
+      {s.ai_provider === "anthropic" &&
+        toggle(
+          "local_fallback",
+          "Fall back to a local model",
+          "When the API is paused, unreachable or over budget, Ollama answers instead, for free. Slower and less accurate, especially in the chat.",
+        )}
+      {(s.ai_provider === "ollama" || s.local_fallback) && (
+        <label className="flex items-center justify-between py-1.5 text-sm">
+          <span>
+            Local model
+            <span className="block text-xs text-muted">Pull it first: ollama pull {s.local_model}</span>
+          </span>
+          <Input className="w-40" defaultValue={s.local_model} key={s.local_model}
+            onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== s.local_model && patch.mutate({ local_model: e.target.value.trim() })} />
+        </label>
+      )}
       {status?.state === "paused" && (
         <div className="my-2 flex items-center justify-between rounded-md bg-light/10 px-3 py-2 text-sm text-light">
           {status.message}

@@ -49,7 +49,7 @@ def ask(db: Session, question: str) -> ChatMessage:
     calls_log: list[dict[str, Any]] = []
     answer = ""
     for _ in range(MAX_STEPS):
-        llm.check_budget(db, llm.cost(s, EST_STEP_INPUT, MAX_TOKENS // 4))
+        llm.check_budget(db, llm.cost(s, EST_STEP_INPUT, MAX_TOKENS // 4), provider)
         try:
             turn = provider.chat(
                 model=s.chat_model,
@@ -59,9 +59,11 @@ def ask(db: Session, question: str) -> ChatMessage:
                 max_tokens=MAX_TOKENS,
             )
         except LLMError as e:
-            llm.on_failure(db, e)
+            llm.on_failure(db, e, provider)
             raise AIUnavailable(f"The AI provider is unavailable ({e}).") from e
-        llm.record(db, purpose="chat", model=s.chat_model, usage=turn.usage, items=1)
+        llm.record(
+            db, purpose="chat", model=s.chat_model, usage=turn.usage, items=1, provider=provider
+        )
         total.input_tokens += turn.usage.input_tokens
         total.output_tokens += turn.usage.output_tokens
         answer = turn.text or answer
@@ -93,7 +95,7 @@ def ask(db: Session, question: str) -> ChatMessage:
                 )
             calls_log.append({"name": call["name"], "input": call["input"]})
         messages.append({"role": "user", "content": results})
-    llm.on_success(db)
+    llm.on_success(db, provider)
     msg = ChatMessage(
         role="assistant",
         content=answer or "I couldn't find an answer.",

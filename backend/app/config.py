@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
 
+    # Local models (optional fallback): Ollama's API and context size for each request.
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_num_ctx: int = 8192
+
     @property
     def db_url(self) -> str:
         if self.database_url:

@@ -101,12 +101,15 @@ def ai_test(db: Session = Depends(get_db)) -> AiStatus:
     """Checks key and model with a free call (models.retrieve)."""
     llm.resume(db)
     try:
-        llm.get_provider(db).health(model=get_app_settings(db).tagging_model)
-        llm.on_success(db)
+        provider = llm.get_provider(db)
+        provider.health(model=get_app_settings(db).tagging_model)
+        llm.on_success(db, provider)
     except AIUnavailable as e:
         raise HTTPException(409, str(e)) from e
     except LLMError as e:
-        llm.on_failure(db, e)
+        llm.on_failure(db, e, provider)
+        if llm.served_locally(provider):  # not tracked by the API's status: report it here
+            raise HTTPException(409, f"Local model: {e}") from e
     return ai_status(db)
 
 

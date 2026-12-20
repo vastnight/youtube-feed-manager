@@ -1895,10 +1895,21 @@
       "type": "string",
       "enum": [
        "anthropic",
+       "ollama",
        "none"
       ],
       "title": "Ai Provider",
       "default": "anthropic"
+     },
+     "local_fallback": {
+      "type": "boolean",
+      "title": "Local Fallback",
+      "default": false
+     },
+     "local_model": {
+      "type": "string",
+      "title": "Local Model",
+      "default": "qwen3:4b"
      },
      "tagging_model": {
       "type": "string",
@@ -2040,6 +2051,7 @@
         "type": "string",
         "enum": [
          "anthropic",
+         "ollama",
          "none"
         ]
        },
@@ -2048,6 +2060,30 @@
        }
       ],
       "title": "Ai Provider"
+     },
+     "local_fallback": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Local Fallback"
+     },
+     "local_model": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z0-9._\\-]+(:[a-z0-9._\\-]+)?$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Local Model"
      },
      "tagging_model": {
       "anyOf": [

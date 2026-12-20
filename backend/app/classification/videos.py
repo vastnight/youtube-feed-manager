@@ -24,7 +24,7 @@ from app.classification.models import Classification, VideoMood
 from app.db import utcnow
 from app.jobs import runner
 from app.llm import service as llm
-from app.llm.provider import AIUnavailable
+from app.llm.provider import AIUnavailable, LLMProvider
 from app.settings.service import get_app_settings
 from app.tags.models import VideoTag
 from app.tags.service import add_suggestion, channel_tag_map
@@ -152,12 +152,13 @@ def pending(
     q = q.where(Channel.skip_video_ai.is_(False))
     names = {t: n for n, t in tag_names(db).items()}
     tags_of = channel_tag_map(db)
-    model, tax = s.tagging_model, taxonomy_hash(db)
+    # Results from the local model count too, so the fallback's work is not paid for twice.
+    models, tax = {s.tagging_model, s.local_model}, taxonomy_hash(db)
     done = {
         (vid, ih)
         for vid, ih in db.execute(
             select(Classification.video_id, Classification.input_hash).where(
-                Classification.model == model,
+                Classification.model.in_(models),
                 Classification.prompt_version == PROMPT_VERSION,
                 Classification.taxonomy_hash == tax,
             )
@@ -184,9 +185,12 @@ def estimate_videos(
 
 
 def apply_results(
-    db: Session, batch: Sequence[tuple[Video, dict[str, object], str]], result: VideosResult
+    db: Session,
+    batch: Sequence[tuple[Video, dict[str, object], str]],
+    result: VideosResult,
+    provider: LLMProvider | None = None,
 ) -> None:
-    s = get_app_settings(db)
+    served, served_model = llm.served_by(db, provider, get_app_settings(db).tagging_model)
     names = tag_names(db)
     by_id = {v.id: (v, ih) for v, _, ih in batch}
     for r in result.videos:
@@ -195,8 +199,8 @@ def apply_results(
         v, ih = by_id[r.video_id]
         c = Classification(
             video_id=v.id,
-            provider=s.ai_provider,
-            model=s.tagging_model,
+            provider=served,
+            model=served_model,
             prompt_version=PROMPT_VERSION,
             taxonomy_hash=taxonomy_hash(db),
             input_hash=ih,
@@ -259,7 +263,7 @@ def tag_videos(
         schema=SCHEMA,
         result_model=VideosResult,
         out_per_item=OUT_PER_VIDEO,
-        apply=lambda b, r: apply_results(db, b, r),
+        apply=lambda b, r: apply_results(db, b, r, provider),
         progress=progress,
     )
     msg = f"Classified {done} of {len(items)} videos"

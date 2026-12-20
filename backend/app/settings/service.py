@@ -16,7 +16,11 @@ class AppSettings(BaseModel):
 
     # AI (plan §6, §6a)
     ai_enabled: bool = False
-    ai_provider: Literal["anthropic", "none"] = "anthropic"
+    # "ollama": a local model only. local_fallback: use it when the API is paused (errors,
+    # bad key), over budget or unreachable.
+    ai_provider: Literal["anthropic", "ollama", "none"] = "anthropic"
+    local_fallback: bool = False
+    local_model: str = "qwen3:4b"
     tagging_model: str = "claude-haiku-5-5"
     chat_model: str = "claude-haiku-5-5"
     currency: str = "€"
@@ -42,7 +46,11 @@ class AppSettingsPatch(BaseModel):
     quota_soft_limit: int | None = Field(None, ge=100, le=10000)
     quota_hard_limit: int | None = Field(None, ge=100, le=10000)
     ai_enabled: bool | None = None
-    ai_provider: Literal["anthropic", "none"] | None = None
+    ai_provider: Literal["anthropic", "ollama", "none"] | None = None
+    local_fallback: bool | None = None
+    local_model: str | None = Field(
+        None, pattern=r"^[a-z0-9._\-]+(:[a-z0-9._\-]+)?$", max_length=64
+    )
     tagging_model: str | None = Field(None, pattern=r"^[a-z0-9.\-]{3,64}$")
     chat_model: str | None = Field(None, pattern=r"^[a-z0-9.\-]{3,64}$")
     currency: str | None = Field(None, max_length=4)
